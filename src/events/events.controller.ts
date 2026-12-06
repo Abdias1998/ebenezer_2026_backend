@@ -33,6 +33,13 @@ export class EventsController {
     return this.eventsService.findActive();
   }
 
+  /** État des inscriptions (ouvertes / closes), lu par le site public. */
+  @Public()
+  @Get(':id/registration')
+  getRegistrationState(@Param('id') id: string) {
+    return this.eventsService.getRegistrationState(id);
+  }
+
   @Post()
   @Permissions(PERMISSIONS.EVENTS.CREATE)
   create(@Body() dto: CreateEventDto) {

@@ -23,6 +23,7 @@ import { CreateRegistrationDto } from './dto/create-registration.dto';
 import { PublicRegisterDto } from './dto/public-register.dto';
 import { QueryRegistrationsDto } from './dto/query-registrations.dto';
 import { UpdateRegistrationStatusDto } from './dto/update-registration-status.dto';
+import { UpdateThankedDto } from './dto/update-thanked.dto';
 import { RegistrationsService } from './registrations.service';
 
 @ApiTags('registrations')
@@ -93,6 +94,12 @@ export class RegistrationsController {
     @Body() dto: UpdateRegistrationStatusDto,
   ) {
     return this.registrationsService.updateStatus(id, dto);
+  }
+
+  @Patch(':id/thanked')
+  @Permissions(PERMISSIONS.REGISTRATIONS.UPDATE)
+  setThanked(@Param('id') id: string, @Body() dto: UpdateThankedDto) {
+    return this.registrationsService.setThanked(id, dto.thanked);
   }
 
   @Delete(':id')

@@ -46,6 +46,10 @@ export class Registration {
   /** Heure du premier pointage (arrivée). */
   @Prop({ type: Date })
   checkedInAt?: Date;
+
+  /** SMS de remerciement envoyé depuis le tableau de bord (après l'événement). */
+  @Prop({ type: Date })
+  thankedAt?: Date;
 }
 
 export const RegistrationSchema = SchemaFactory.createForClass(Registration);

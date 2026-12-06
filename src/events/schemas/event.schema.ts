@@ -69,6 +69,14 @@ export class Event {
   @Prop({ default: false })
   singleCheckIn: boolean;
 
+  /**
+   * Inscriptions ouvertes sur le site public. Passé à false depuis le
+   * tableau de bord admin, le formulaire est remplacé par un message
+   * « inscriptions closes » et le serveur refuse les nouvelles inscriptions.
+   */
+  @Prop({ default: true })
+  registrationOpen: boolean;
+
   @Prop({ type: String, enum: EventStatus, default: EventStatus.DRAFT })
   status: EventStatus;
 }

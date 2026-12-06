@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   Logger,
   NotFoundException,
@@ -242,6 +243,16 @@ export class RegistrationsService {
   async createPublic(
     dto: PublicRegisterDto,
   ): Promise<PublicRegistrationResponse> {
+    // Un paiement déjà effectué doit toujours aboutir à un billet, même si
+    // les inscriptions ont été fermées entre-temps.
+    if (!dto.paymentRef) {
+      const event = await this.eventsService.findById(dto.eventId);
+      if (event.registrationOpen === false) {
+        throw new ForbiddenException(
+          'Les inscriptions à cet événement sont closes.',
+        );
+      }
+    }
     return this.completeRegistration(dto);
   }
 
@@ -697,6 +708,11 @@ export class RegistrationsService {
     if (query.paymentNetwork) {
       filter.paymentNetwork = query.paymentNetwork;
     }
+    if (query.thanked === 'true') {
+      filter.thankedAt = { $ne: null };
+    } else if (query.thanked === 'false') {
+      filter.thankedAt = null;
+    }
     await this.applySessionFilter(filter, query);
 
     const participantFilter: FilterQuery<Record<string, unknown>> = {};
@@ -925,6 +941,21 @@ export class RegistrationsService {
     dto: UpdateRegistrationStatusDto,
   ): Promise<RegistrationDocument> {
     const registration = await this.registrationsRepository.updateById(id, dto);
+    if (!registration) {
+      throw new NotFoundException('Registration not found');
+    }
+    return registration;
+  }
+
+  /** Marque (ou démarque) le SMS de remerciement comme envoyé. */
+  async setThanked(
+    id: string,
+    thanked: boolean,
+  ): Promise<RegistrationDocument> {
+    const registration = await this.registrationsRepository.updateById(
+      id,
+      thanked ? { thankedAt: new Date() } : { $unset: { thankedAt: 1 } },
+    );
     if (!registration) {
       throw new NotFoundException('Registration not found');
     }

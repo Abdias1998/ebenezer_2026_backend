@@ -77,6 +77,13 @@ export class CreateEventDto {
   @IsBoolean()
   singleCheckIn?: boolean;
 
+  @ApiPropertyOptional({
+    description: 'Inscriptions ouvertes sur le site public',
+  })
+  @IsOptional()
+  @IsBoolean()
+  registrationOpen?: boolean;
+
   @ApiPropertyOptional({ enum: EventStatus })
   @IsOptional()
   @IsEnum(EventStatus)

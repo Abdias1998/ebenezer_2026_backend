@@ -24,6 +24,14 @@ export class QueryRegistrationsDto extends PaginationQueryDto {
   @IsBooleanString()
   paid?: string;
 
+  @ApiPropertyOptional({
+    description:
+      "SMS de remerciement déjà envoyé ('true') ou pas encore ('false')",
+  })
+  @IsOptional()
+  @IsBooleanString()
+  thanked?: string;
+
   @ApiPropertyOptional({ description: "Taille de t-shirt (ex : 'L')" })
   @IsOptional()
   @IsString()

@@ -60,6 +60,13 @@ export class EventsService {
     return event;
   }
 
+  async getRegistrationState(
+    id: string,
+  ): Promise<{ id: string; registrationOpen: boolean }> {
+    const event = await this.findById(id);
+    return { id: event.id, registrationOpen: event.registrationOpen !== false };
+  }
+
   async update(id: string, dto: UpdateEventDto): Promise<EventDocument> {
     const event = await this.eventsRepository.updateById(id, dto);
     if (!event) {
